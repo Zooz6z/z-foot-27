@@ -18,7 +18,7 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Gradle 8.14
+      - name: Setup Gradle 9.6.0
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "9.6.0"
@@ -53,12 +53,12 @@ jobs:
         if: always()
         shell: bash
         run: |
-          echo "## Z-Foot 27 CI Build Summary" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **build_debug**: ${{ steps.build_debug.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Z-Foot 27 CI Build Summary" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "- **build_debug**: ${{ steps.build_debug.outcome }}" | tee -a "$GITHUB_STEP_SUMMARY"
           if [ "${{ steps.build_debug.outcome }}" = "failure" ]; then
-            echo "### Extracted Build Errors" >> "$GITHUB_STEP_SUMMARY"
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
-            grep -E "e: |ERROR:|FAILURE:|Exception" ci_logs/01-build.log | tail -n 80 >> "$GITHUB_STEP_SUMMARY" || tail -n 80 ci_logs/01-build.log >> "$GITHUB_STEP_SUMMARY"
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            echo "### Extracted Build Errors" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo '```' | tee -a "$GITHUB_STEP_SUMMARY"
+            (grep -E "e: |ERROR:|FAILURE:|What went wrong|Caused by:|requires" -A 3 ci_logs/01-build.log | tail -n 80 || tail -n 80 ci_logs/01-build.log) | tee -a "$GITHUB_STEP_SUMMARY"
+            echo '```' | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
